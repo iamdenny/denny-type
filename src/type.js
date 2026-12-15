@@ -1,6 +1,6 @@
 import { missedWords, practicePassage } from "./practice-words.js";
 import { followTypingCaret } from "./typing-scroll.js";
-import { scoreTyping, escape, csv } from "./core.js";
+import { scoreTyping, escape, csv, wpmBucket, accuracyBucket } from "./core.js";
 import { passageFor } from "./content.js";
 import {
   config,
@@ -20,7 +20,7 @@ let text = passageFor(config.lang, config.preset),
   composing = false,
   committed = "",
   records = [];
-let originalText = text, reviewWords = [];
+let originalText = text, reviewWords = [], lastResult = null;
 const key = "denny-type-records-v1";
 try {
   const r = JSON.parse(localStorage.getItem(key) || "[]");
@@ -96,6 +96,7 @@ function reset() {
   $("retry-words").disabled = true;
   $("time").textContent = duration + "s";
   $("wpm").textContent = "0";
+  if ($("kpm")) $("kpm").textContent = "0";
   $("accuracy").textContent = "100%";
   render();
   recordView();
@@ -108,6 +109,7 @@ function metrics() {
     r = scoreTyping(text, committed, seconds);
   $("time").textContent = Math.max(0, Math.ceil(duration - seconds)) + "s";
   $("wpm").textContent = r.wpm;
+  if ($("kpm")) $("kpm").textContent = r.kpm;
   $("accuracy").textContent = r.accuracy + "%";
   return r;
 }
@@ -126,8 +128,11 @@ function finish() {
   render();
   reviewWords = missedWords(text, committed);
   $("retry-words").disabled = reviewWords.length === 0;
+  lastResult = { ...r, seconds: Math.round(seconds) };
   $("result-stats").textContent =
-    `${r.wpm} WPM · ${r.cpm} ${t("cpm")} · ${r.accuracy}%`;
+    config.lang === "ko"
+      ? `${r.kpm} ${t("kpm")} · ${r.wpm} WPM · ${r.accuracy}%`
+      : `${r.wpm} WPM · ${r.cpm} ${t("cpm")} · ${r.accuracy}%`;
   const input = Array.from($("typing").value.normalize("NFC")),
     target = Array.from(text.normalize("NFC")),
     miss = new Map();
@@ -162,7 +167,11 @@ function finish() {
     recordView();
   }
   status(t("complete"));
-  track("finish_practice");
+  track("finish_practice", {
+    duration_sec: Math.round(seconds),
+    wpm_bucket: wpmBucket(r.wpm),
+    accuracy_bucket: accuracyBucket(r.accuracy),
+  });
 }
 function input() {
   if (done || composing) return;
@@ -200,6 +209,64 @@ for (const event of ["paste", "drop"])
 $("typing").addEventListener("beforeinput", (e) => {
   if (["insertFromPaste", "insertFromDrop"].includes(e.inputType))
     e.preventDefault();
+});
+
+// Result card: a PNG summary (scores only, never the typed text) that can be
+// downloaded or shared, so a finished practice can invite the next person.
+function resultCardBlob() {
+  const r = lastResult;
+  if (!r) return Promise.resolve(null);
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 630;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#111827";
+  ctx.fillRect(0, 0, 1200, 630);
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillRect(0, 0, 1200, 14);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#f9fafb";
+  ctx.font = "600 44px system-ui, sans-serif";
+  ctx.fillText("Denny Type", 600, 110);
+  const headline =
+    config.lang === "ko" ? `${r.kpm} ${t("kpm")}` : `${r.wpm} WPM`;
+  ctx.font = "800 150px system-ui, sans-serif";
+  ctx.fillText(headline, 600, 310);
+  ctx.font = "500 48px system-ui, sans-serif";
+  ctx.fillStyle = "#d1d5db";
+  const detail =
+    config.lang === "ko"
+      ? `${r.wpm} WPM · ${t("accuracy")} ${r.accuracy}% · ${r.seconds}s`
+      : `${r.cpm} ${t("cpm")} · ${t("accuracy")} ${r.accuracy}% · ${r.seconds}s`;
+  ctx.fillText(detail, 600, 410);
+  ctx.font = "500 40px system-ui, sans-serif";
+  ctx.fillStyle = "#f59e0b";
+  ctx.fillText("type.iamdenny.com", 600, 540);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+$("result-card")?.addEventListener("click", async () => {
+  const blob = await resultCardBlob();
+  if (!blob) return;
+  const file = new File([blob], "denny-type-result.png", {
+    type: "image/png",
+  });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "Denny Type" });
+      track("share_result_card");
+      return;
+    } catch {
+      // user cancelled or share failed: fall through to download
+    }
+  }
+  const url = URL.createObjectURL(blob),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = "denny-type-result.png";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status(t("cardSaved"));
+  track("share_result_card");
 });
 $("finish").onclick = finish;
 $("reset").onclick = () => {

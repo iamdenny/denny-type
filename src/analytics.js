@@ -58,14 +58,27 @@ const events = new Set([
   "print_result",
   "select_preset",
   "select_discovery",
+  "share_result_card",
 ]);
-window.dennyTrack = (event) => {
-  if (valid && loaded && choice === "granted" && events.has(event))
-    send("event", event, {
-      tool: config.kind,
-      language: config.lang,
-      page_location: location.origin + location.pathname,
-    });
+// Only coarse, non-identifying parameters may leave the page: bucketed
+// numbers and fixed labels. Anything else is dropped here.
+const PARAM_RULES = {
+  duration_sec: (v) => Number.isInteger(v) && v >= 0 && v <= 3600,
+  wpm_bucket: (v) => ["0-19", "20-39", "40-59", "60-79", "80+"].includes(v),
+  accuracy_bucket: (v) => ["0-79", "80-89", "90-94", "95-99", "100"].includes(v),
+};
+window.dennyTrack = (event, params) => {
+  if (!(valid && loaded && choice === "granted" && events.has(event))) return;
+  const clean = {};
+  if (params && typeof params === "object")
+    for (const [key, value] of Object.entries(params))
+      if (PARAM_RULES[key]?.(value)) clean[key] = value;
+  send("event", event, {
+    tool: config.kind,
+    language: config.lang,
+    page_location: location.origin + location.pathname,
+    ...clean,
+  });
 };
 window.addEventListener("denny-consent-changed", (event) => {
   const previous = choice;

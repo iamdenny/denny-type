@@ -9,6 +9,9 @@ import {
   advance,
   standings,
   scoreTyping,
+  hangulKeystrokes,
+  wpmBucket,
+  accuracyBucket,
   encodeState,
   decodeState,
   safeState,
@@ -96,13 +99,37 @@ test("typing measures Unicode normalized characters and final-position accuracy"
   assert.deepEqual(scoreTyping("hello", "hello", 60), {
     correct: 5,
     total: 5,
+    keystrokes: 5,
     wpm: 1,
     cpm: 5,
+    kpm: 5,
     accuracy: 100,
   });
   assert.equal(scoreTyping("가", "가", 60).correct, 1);
   assert.equal(scoreTyping("hello", "hxllo", 60).accuracy, 80);
   assert.equal(scoreTyping("a", "a", 0).wpm, 0);
+});
+test("hangul keystrokes decompose syllables into jamo key presses", () => {
+  assert.equal(hangulKeystrokes("가"), 2); // ㄱ+ㅏ
+  assert.equal(hangulKeystrokes("한"), 3); // ㅎ+ㅏ+ㄴ
+  assert.equal(hangulKeystrokes("값"), 4); // ㄱ+ㅏ+ㅂ+ㅅ 겹받침
+  assert.equal(hangulKeystrokes("과"), 3); // ㄱ+ㅗ+ㅏ 겹모음
+  assert.equal(hangulKeystrokes("까"), 2); // 쌍자음 1타
+  assert.equal(hangulKeystrokes("있"), 3); // ㅇ+ㅣ+ㅆ 쌍받침 1타
+  assert.equal(hangulKeystrokes("읽"), 4); // ㅇ+ㅣ+ㄹ+ㄱ 겹받침
+  assert.equal(hangulKeystrokes("안녕 하세요"), 3 + 3 + 1 + 2 + 2 + 2);
+  assert.equal(hangulKeystrokes("hello"), 5);
+  assert.equal(hangulKeystrokes(""), 0);
+  assert.equal(scoreTyping("한글", "한글", 60).kpm, 6); // 한3+글3
+  assert.equal(scoreTyping("한글", "한글", 30).kpm, 12);
+});
+test("analytics buckets stay coarse", () => {
+  assert.equal(wpmBucket(0), "0-19");
+  assert.equal(wpmBucket(39), "20-39");
+  assert.equal(wpmBucket(80), "80+");
+  assert.equal(accuracyBucket(79), "0-79");
+  assert.equal(accuracyBucket(95), "95-99");
+  assert.equal(accuracyBucket(100), "100");
 });
 test("snapshot roundtrip and malicious states rejected", () => {
   const s = { v: 1, kind: "spin", names: ["한글", "日本語", "español"] };

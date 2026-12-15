@@ -279,6 +279,19 @@ const rows = {
   accuracy: ["Accuracy", "정확도", "正確さ", "Precisión"],
   time: ["Time left", "남은 시간", "残り時間", "Tiempo restante"],
   cpm: ["Characters / min", "분당 글자 수", "文字 / 分", "Caracteres / min"],
+  kpm: ["Keystrokes / min", "타/분", "打鍵 / 分", "Pulsaciones / min"],
+  resultCard: [
+    "Save / share result card",
+    "결과 카드 저장·공유",
+    "結果カードを保存・共有",
+    "Guardar / compartir tarjeta",
+  ],
+  cardSaved: [
+    "Result card saved as PNG",
+    "결과 카드를 PNG로 저장했어요",
+    "結果カードをPNGで保存しました",
+    "Tarjeta guardada como PNG",
+  ],
   finish: ["Finish practice", "연습 종료", "練習終了", "Finalizar práctica"],
   complete: [
     "Nice work. Keep your rhythm.",
@@ -316,7 +329,7 @@ const rows = {
   ],
   method: [
     "WPM = correct characters ÷ 5 ÷ minutes. Accuracy compares the final text position by position. Backspace is allowed. IME composition is counted after confirmation.",
-    "WPM = 맞게 입력한 글자 ÷ 5 ÷ 경과 분입니다. 정확도는 최종 입력 문장을 위치별로 비교합니다. 백스페이스를 허용하며 한글·일본어 조합은 확정 후 계산합니다.",
+    "WPM = 맞게 입력한 글자 ÷ 5 ÷ 경과 분입니다. 타/분은 한글 음절을 자모로 나눈 타건 수(겹모음·겹받침 2타, 쌍자음 1타)를 경과 분으로 나눈 값입니다. 정확도는 최종 입력 문장을 위치별로 비교합니다. 백스페이스를 허용하며 한글·일본어 조합은 확정 후 계산합니다.",
     "WPM＝正しい文字数÷5÷経過分。正確さは最終入力を位置ごとに比較します。修正は可能で、IME入力は確定後に計測します。",
     "PPM = caracteres correctos ÷ 5 ÷ minutos. La precisión compara el texto final por posición. Se permite corregir; el IME se cuenta al confirmar.",
   ],

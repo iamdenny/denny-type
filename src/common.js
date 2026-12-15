@@ -7,8 +7,8 @@ export function status(text) {
   $("status").textContent = text;
   if ($("tool-feedback")) $("tool-feedback").textContent = text;
 }
-export function track(event) {
-  if (window.dennyTrack) window.dennyTrack(event);
+export function track(event, params) {
+  if (window.dennyTrack) window.dennyTrack(event, params);
 }
 export function readShared() {
   if (!location.hash.startsWith("#s=")) return null;

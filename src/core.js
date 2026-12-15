@@ -136,18 +136,61 @@ export function standings(names, rounds) {
       a.id - b.id,
   );
 }
+// Korean keystrokes (타수): decompose each Hangul syllable into jamo and
+// count physical key presses on a two-set (두벌식) keyboard. Double initial
+// consonants (쌍자음, Shift) and double final consonants (쌍받침) count as
+// one keystroke; compound vowels (겹모음) and compound finals (겹받침) count
+// as two. Every other character, including spaces, counts as one.
+const COMPOUND_VOWELS = new Set([9, 10, 11, 14, 15, 16, 19]); // ㅘㅙㅚㅝㅞㅟㅢ
+const COMPOUND_FINALS = new Set([3, 5, 6, 9, 10, 11, 12, 13, 14, 15, 18]); // ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ
+const COMPOUND_JAMO = new Set([..."ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄㅘㅙㅚㅝㅞㅟㅢ"]);
+export function hangulKeystrokes(text) {
+  let count = 0;
+  for (const ch of Array.from(String(text).normalize("NFC"))) {
+    const code = ch.codePointAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) {
+      const offset = code - 0xac00;
+      const vowel = Math.floor((offset % 588) / 28);
+      const final = offset % 28;
+      count += 1; // initial consonant (쌍자음 included, one keystroke)
+      count += COMPOUND_VOWELS.has(vowel) ? 2 : 1;
+      if (final > 0) count += COMPOUND_FINALS.has(final) ? 2 : 1;
+    } else {
+      count += COMPOUND_JAMO.has(ch) ? 2 : 1;
+    }
+  }
+  return count;
+}
 export function scoreTyping(target, input, seconds) {
   const a = Array.from(target.normalize("NFC")),
     b = Array.from(input.normalize("NFC"));
   let correct = 0;
   for (let i = 0; i < b.length; i++) if (a[i] === b[i]) correct++;
+  const keystrokes = hangulKeystrokes(input);
   return {
     correct,
     total: b.length,
+    keystrokes,
     wpm: seconds > 0 ? Math.round(correct / 5 / (seconds / 60)) : 0,
     cpm: seconds > 0 ? Math.round(correct / (seconds / 60)) : 0,
+    kpm: seconds > 0 ? Math.round(keystrokes / (seconds / 60)) : 0,
     accuracy: b.length ? Math.round((correct / b.length) * 100) : 100,
   };
+}
+// Coarse buckets for analytics: distributions without exact scores.
+export function wpmBucket(wpm) {
+  if (!Number.isFinite(wpm) || wpm < 20) return "0-19";
+  if (wpm < 40) return "20-39";
+  if (wpm < 60) return "40-59";
+  if (wpm < 80) return "60-79";
+  return "80+";
+}
+export function accuracyBucket(accuracy) {
+  if (!Number.isFinite(accuracy) || accuracy < 80) return "0-79";
+  if (accuracy < 90) return "80-89";
+  if (accuracy < 95) return "90-94";
+  if (accuracy < 100) return "95-99";
+  return "100";
 }
 export function encodeState(value) {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
