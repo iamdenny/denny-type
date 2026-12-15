@@ -52,10 +52,19 @@ function app(lang, p) {
   return `<section class="app" id="tool" tabindex="-1" aria-label="${site.name}"><div class="app-top"><h2>${p.title ? e(L(p.title, lang)) : site.name}</h2><div class="row"><span class="pill">${t("local")}</span><button id="focus-mode" class="secondary" aria-pressed="false">${t("focus")}</button></div></div><div class="workspace-intro"><span>${t("workspaceHint")}</span><p id="tool-feedback" role="status"></p></div>${body}${kind === "spin" ? `<section id="batch-results" class="result-panel" hidden><h3>${t("batchTitle")}</h3><ol id="batch-list" class="winner-grid"></ol><button id="export-draw" class="secondary">${t("exportDraw")}</button></section><section id="teams-panel" class="result-panel" hidden><div class="row between"><h3>${t("teams")}</h3><button id="export-teams" class="secondary">${t("exportTeams")}</button></div><div id="team-results" class="team-grid"></div></section>` : ""}<div class="app-bottom">${actions}</div></section>`;
 }
 function cards(lang, full = false, current = null) {
-  const t = translator(lang), items = full ? [...presets[kind].slice(-100), ...presets[kind].slice(0,-100)] : current ? related(presets[kind], current, 8) : presets[kind].slice(-100).filter((p,i)=>i%5===0).slice(0,8);
+  const featuredSlugs = {
+    spin: ["name-picker", "team-generator", "presentation-order", "classroom", "party", "numbers", "dinner", "yes-no"],
+    type: ["one-minute", "beginner", "custom", "punctuation", "daily", "thirty-seconds", "two-minutes", "numbers"],
+    bracket: ["8-team", "16-team", "round-robin", "7-player-league", "4-team", "32-team", "table-tennis", "badminton"],
+  }[kind];
+  const featured = featuredSlugs.map((slug) => presets[kind].find((p) => p.slug === slug)).filter(Boolean);
+  const t = translator(lang), items = full ? [...presets[kind].slice(-100), ...presets[kind].slice(0,-100)] : current ? related(presets[kind], current, 8) : featured;
+  const heading = !full && !current
+    ? {en:"Popular starting points",ko:"많이 쓰는 대표 기능",ja:"人気の使い方",es:"Opciones populares"}[lang]
+    : t("pick");
   const search = {en:"Search activities",ko:"콘텐츠 검색",ja:"コンテンツを検索",es:"Buscar actividades"}[lang];
   const more = {en:"Browse all activities",ko:"전체 콘텐츠 보기",ja:"すべてを見る",es:"Ver todas las actividades"}[lang];
-  return `<section class="subsection"><div class="section-title"><h2>${t("pick")}</h2><span>${presets[kind].length}</span></div>${full ? `<label for="catalog-search">${search}</label><input type="search" id="catalog-search" class="catalog-search" autocomplete="off" aria-controls="catalog-grid"><p id="catalog-count" class="small" role="status">${items.length} / ${items.length}</p>` : ""}<div class="cards" ${full ? 'id="catalog-grid"' : ""}>${items.map((p, i) => `<a class="card" href="${local(lang, "tools/" + p.slug + "/")}"><span class="card-icon" aria-hidden="true">${["✳", "↗", "◷", "⌘", "⤢", "≋", "↻", "＋"][i % 8]}</span><h3>${e(L(p.title, lang))}</h3><p>${e(L(p.desc, lang))}</p></a>`).join("")}</div>${full ? "" : `<p><a class="button secondary" href="${local(lang,"explore/")}">${more} (${presets[kind].length}) →</a></p>`}</section>`;
+  return `<section class="subsection"><div class="section-title"><h2>${heading}</h2><span>${presets[kind].length}</span></div>${full ? `<label for="catalog-search">${search}</label><input type="search" id="catalog-search" class="catalog-search" autocomplete="off" aria-controls="catalog-grid"><p id="catalog-count" class="small" role="status">${items.length} / ${items.length}</p>` : ""}<div class="cards" ${full ? 'id="catalog-grid"' : ""}>${items.map((p, i) => `<a class="card" href="${local(lang, "tools/" + p.slug + "/")}"><span class="card-icon" aria-hidden="true">${["✳", "↗", "◷", "⌘", "⤢", "≋", "↻", "＋"][i % 8]}</span><h3>${e(L(p.title, lang))}</h3><p>${e(L(p.desc, lang))}</p></a>`).join("")}</div>${full ? "" : `<p><a class="button secondary" href="${local(lang,"explore/")}">${more} (${presets[kind].length}) →</a></p>`}</section>`;
 }
 function presetNotes(lang, p) {
   if (!p.guide) return "";
@@ -87,16 +96,46 @@ const privacy = [
     "Contacta con Denny Lim en hi.iamdenny@gmail.com. Los anuncios Adsterra solo se cargan tras permitir la publicidad en Privacidad y pueden procesar cookies y datos del dispositivo y conexión. Puedes cambiar o retirar el permiso en esos mismos ajustes. Los enlaces Coupang generan comisiones por compras elegibles. Los demás banners promocionan nuestros servicios. No enviamos tus entradas.",
   ],
 ];
+const sisterServices = [
+  { id: "portal", label: ["DENNY/AI", "DENNY/AI", "DENNY/AI", "DENNY/AI"],
+    url: () => "https://iamdenny.com/" },
+  { id: "squishy", label: ["Squishy Garden", "말랑모아", "紙スクイーズ図案", "Squishy Garden"],
+    url: (lang) => "https://squishy.iamdenny.com/" + (lang === "es" ? "en" : lang) + "/" },
+  { id: "games", label: ["Denny Games", "Denny Games", "Denny Games", "Denny Games"],
+    url: (lang) => "https://games.iamdenny.com/" + lang + "/" },
+  { id: "print", label: ["Denny Print", "Denny Print", "Denny Print", "Denny Print"],
+    url: (lang) => "https://print.iamdenny.com/" + (lang === "en" ? "" : lang + "/") },
+  { id: "daily", label: ["Denny Daily", "Denny Daily", "Denny Daily", "Denny Daily"],
+    url: (lang) => "https://daily.iamdenny.com/" + (lang === "en" ? "" : lang + "/") },
+  { id: "compare", label: ["Denny Compare", "Denny Compare", "Denny Compare", "Denny Compare"],
+    url: (lang) => "https://compare.iamdenny.com/" + (lang === "en" ? "" : lang + "/") },
+  { id: "bracket", label: ["Denny Bracket", "Denny Bracket", "Denny Bracket", "Denny Bracket"],
+    url: (lang) => "https://bracket.iamdenny.com/" + lang + "/" },
+  { id: "spin", label: ["Denny Spin", "Denny Spin", "Denny Spin", "Denny Spin"],
+    url: (lang) => "https://spin.iamdenny.com/" + lang + "/" },
+  { id: "type", label: ["Denny Type", "Denny Type", "Denny Type", "Denny Type"],
+    url: (lang) => "https://type.iamdenny.com/" + lang + "/" },
+  { id: "tools", label: ["Everyday Tools", "Everyday Tools", "Everyday Tools", "Everyday Tools"],
+    url: (lang) => "https://tools.iamdenny.com/" + (lang === "ko" ? "ko/" : "") },
+];
+function sisterLinks(lang) {
+  const heading = {en:"More from Denny",ko:"다른 Denny 서비스",ja:"ほかのDennyサービス",es:"Más servicios de Denny"}[lang];
+  const links = sisterServices
+    .filter((service) => service.id !== kind)
+    .map((service) => `<a href="${service.url(lang)}">${e(L(service.label, lang))}</a>`)
+    .join("");
+  return `<nav class="sister-services" aria-label="${heading}"><span>${heading}</span>${links}</nav>`;
+}
 const homeSearchTitles = {
   "spin": {
     "en": "Free Random Name Picker & Team Generator",
-    "ko": "무료 이름 추첨 룰렛·팀 나누기",
+    "ko": "무료 이름 뽑기·팀 나누기 룰렛",
     "ja": "無料ルーレット抽選・チーム分け",
     "es": "Ruleta de nombres y generador de equipos gratis"
   },
   "type": {
     "en": "Free Typing Test & Typing Practice",
-    "ko": "무료 타자 연습·타자 속도 테스트",
+    "ko": "한글 타자 속도 테스트·타자 연습",
     "ja": "無料タイピング練習・速度テスト",
     "es": "Test de velocidad y práctica de mecanografía gratis"
   },
@@ -165,7 +204,7 @@ function page(lang, p, title, desc, body, preset = null, noindex = false) {
       ],
     });
   const promos = promotionParts(lang, kind, config);
-  const bodyText = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(searchTitle)} | ${site.name}</title><meta name="description" content="${e(desc)}"><meta name="robots" content="${noindex ? "noindex" : "index,follow,max-image-preview:large"}"><link rel="canonical" href="${url}">${langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${origin + local(l, p)}">`).join("")}<link rel="alternate" hreflang="x-default" href="${origin + local("en", p)}"><meta property="og:title" content="${e(searchTitle)} | ${site.name}"><meta property="og:description" content="${e(desc)}"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:image" content="${origin}/social.png"><meta name="twitter:title" content="${e(searchTitle)} | ${site.name}"><meta name="twitter:description" content="${e(desc)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${origin}/social.png"><meta name="theme-color" content="${kind === "spin" ? "#754bce" : kind === "type" ? "#226b58" : "#3652c7"}"><meta name="google-adsense-account" content="ca-pub-3539037484563455">${config.naverVerification ? `<meta name="naver-site-verification" content="${e(config.naverVerification)}">` : ""}${config.bingVerification ? `<meta name="msvalidate.01" content="${e(config.bingVerification)}">` : ""}<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/promotions.css"><link rel="stylesheet" href="/workspace.css"><script type="application/ld+json">${json({ "@context": "https://schema.org", "@graph": graph })}</script></head><body class="${kind}"><a class="skip" href="#main">${t("skip")}</a><header class="topbar"><a class="brand" href="${local(lang)}"><span class="brand-mark" aria-hidden="true">${{ spin: "✳", type: "t", bracket: "↗" }[kind]}</span>denny ${kind}<span style="color:var(--accent)">.</span></a><nav aria-label="${t("explore")}"><a href="${local(lang, "explore/")}">${t("explore")}</a><a href="${local(lang, "guide/")}">${t("guide")}</a><label for="language" hidden>Language</label><select id="language" class="locale" aria-label="Language">${langs.map((l) => `<option value="${local(l, p)}" ${l === lang ? "selected" : ""}>${languageNames[l]}</option>`).join("")}</select></nav></header>${preset ? `<div class="tool-shortcut"><a href="#tool">${{en:"Jump to the tool",ko:"도구 바로 사용하기",ja:"ツールを使う",es:"Ir a la herramienta"}[lang]} ↓</a></div>` : ""}${promos.top}<div class="banner-layout">${promos.left}<main class="banner-main" id="main" tabindex="-1"><section class="hero"><div><p class="eyebrow">${e(L(site.tag, lang))}</p><h1>${e(title)}</h1></div><div class="intro"><p>${e(desc)}</p><span class="badge">${t("free")}</span></div></section><div class="container">${promos.affiliate}${preset ? `<noscript><p class="notice">${t("nojs")}</p></noscript>` : ""}${body}</div></main>${promos.right}</div>${promos.bottom}<footer class="site-footer"><span>© 2026 ${site.name} · Denny Lim</span><nav aria-label="Footer"><a href="${local(lang, "about/")}">${t("about")}</a><a href="${local(lang, "privacy/")}">${t("privacy")}</a><button class="quiet" id="privacy-settings">${t("settings")}</button><a href="https://github.com/iamdenny/denny-${kind}">${t("source")} ↗</a></nav></footer><section id="privacy-consent" class="consent" tabindex="-1" hidden></section><script id="config" type="application/json">${json({ ...config, domain: site.domain, lang, preset: preset || {}, names: defaults(lang, preset || {}) })}</script><script type="module" src="/site.js"></script><script type="module" src="/workspace.js"></script><script type="module" src="/analytics.js"></script><script type="module" src="/network-ads.js"></script>${preset ? `<script type="module" src="/${kind}.js"></script>` : ""}</body></html>`;
+  const bodyText = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(searchTitle)} | ${site.name}</title><meta name="description" content="${e(desc)}"><meta name="robots" content="${noindex ? "noindex" : "index,follow,max-image-preview:large"}"><link rel="canonical" href="${url}">${langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${origin + local(l, p)}">`).join("")}<link rel="alternate" hreflang="x-default" href="${origin + local("en", p)}"><meta property="og:title" content="${e(searchTitle)} | ${site.name}"><meta property="og:description" content="${e(desc)}"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><meta property="og:image" content="${origin}/social.png"><meta name="twitter:title" content="${e(searchTitle)} | ${site.name}"><meta name="twitter:description" content="${e(desc)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${origin}/social.png"><meta name="theme-color" content="${kind === "spin" ? "#754bce" : kind === "type" ? "#226b58" : "#3652c7"}"><meta name="google-adsense-account" content="ca-pub-3539037484563455">${config.naverVerification ? `<meta name="naver-site-verification" content="${e(config.naverVerification)}">` : ""}${config.bingVerification ? `<meta name="msvalidate.01" content="${e(config.bingVerification)}">` : ""}<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/promotions.css"><link rel="stylesheet" href="/workspace.css"><script type="application/ld+json">${json({ "@context": "https://schema.org", "@graph": graph })}</script></head><body class="${kind}"><a class="skip" href="#main">${t("skip")}</a><header class="topbar"><a class="brand" href="${local(lang)}"><span class="brand-mark" aria-hidden="true">${{ spin: "✳", type: "t", bracket: "↗" }[kind]}</span>denny ${kind}<span style="color:var(--accent)">.</span></a><nav aria-label="${t("explore")}"><a href="${local(lang, "explore/")}">${t("explore")}</a><a href="${local(lang, "guide/")}">${t("guide")}</a><label for="language" hidden>Language</label><select id="language" class="locale" aria-label="Language">${langs.map((l) => `<option value="${local(l, p)}" ${l === lang ? "selected" : ""}>${languageNames[l]}</option>`).join("")}</select></nav></header>${preset ? `<div class="tool-shortcut"><a href="#tool">${{en:"Jump to the tool",ko:"도구 바로 사용하기",ja:"ツールを使う",es:"Ir a la herramienta"}[lang]} ↓</a></div>` : ""}${promos.top}<div class="banner-layout">${promos.left}<main class="banner-main" id="main" tabindex="-1"><section class="hero"><div><p class="eyebrow">${e(L(site.tag, lang))}</p><h1>${e(title)}</h1></div><div class="intro"><p>${e(desc)}</p><span class="badge">${t("free")}</span></div></section><div class="container">${promos.affiliate}${preset ? `<noscript><p class="notice">${t("nojs")}</p></noscript>` : ""}${body}</div></main>${promos.right}</div>${promos.bottom}<footer class="site-footer"><span>© 2026 ${site.name} · Denny Lim</span><nav aria-label="Footer"><a href="${local(lang, "about/")}">${t("about")}</a><a href="${local(lang, "privacy/")}">${t("privacy")}</a><button class="quiet" id="privacy-settings">${t("settings")}</button><a href="https://github.com/iamdenny/denny-${kind}">${t("source")} ↗</a></nav>${sisterLinks(lang)}</footer><section id="privacy-consent" class="consent" tabindex="-1" hidden></section><script id="config" type="application/json">${json({ ...config, domain: site.domain, lang, preset: preset || {}, names: defaults(lang, preset || {}) })}</script><script type="module" src="/site.js"></script><script type="module" src="/workspace.js"></script><script type="module" src="/analytics.js"></script><script type="module" src="/network-ads.js"></script>${preset ? `<script type="module" src="/${kind}.js"></script>` : ""}</body></html>`;
   write(lang + "/" + (p ? p : "") + "index.html", bodyText);
   if (!noindex) urls.push(url);
   return bodyText;

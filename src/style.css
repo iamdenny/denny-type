@@ -571,6 +571,19 @@ select:focus {
   align-items: center;
   flex-wrap: wrap;
 }
+.site-footer {
+  flex-wrap: wrap;
+}
+.sister-services {
+  flex-basis: 100%;
+  gap: 8px 16px;
+}
+.sister-services span {
+  font-weight: 600;
+}
+.sister-services a {
+  min-height: 44px;
+}
 .consent {
   position: fixed;
   bottom: 20px;

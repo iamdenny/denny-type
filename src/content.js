@@ -10,13 +10,13 @@ export const sites = {
     ],
     title: [
       "Let chance make\nthe next move.",
-      "다음 선택은,\n우연에게 맡겨요.",
+      "무료 이름 뽑기,\n룰렛으로 정해요.",
       "次の一歩は、\nルーレットに。",
       "Deja que el azar\ndé el siguiente paso.",
     ],
     description: [
       "A free random name picker, colorful wheel and team generator. Add your list, give it a spin, and make a little moment of it.",
-      "무료 이름 추첨 룰렛과 팀 나누기. 명단을 넣고 돌리면, 평범한 선택도 즐거운 순간이 됩니다.",
+      "무료 이름 뽑기·팀 나누기 룰렛. 학급 명단에서 랜덤 추첨하고 발표 순서를 정하거나, 인원수가 고른 팀을 나눠 보세요. 가입 없이 브라우저에서 바로 사용합니다.",
       "無料の名前抽選ルーレットとチーム分け。リストを入れて回すだけで、いつもの選択が楽しい瞬間に。",
       "Ruleta gratuita, selector de nombres y generador de equipos. Añade tu lista, gira y disfruta del momento.",
     ],
@@ -62,13 +62,13 @@ export const sites = {
     ],
     title: [
       "A little practice.\nA better rhythm.",
-      "조금씩 연습하고,\n나만의 속도로.",
+      "한글 타자 속도,\n연습으로 올려요.",
       "少しの練習で、\n心地よいリズムへ。",
       "Un poco de práctica.\nUn mejor ritmo.",
     ],
     description: [
       "A calm, free typing test with accurate feedback, daily practice and personal records. English, Korean, Japanese and Spanish.",
-      "차분하게 집중하는 무료 타자 연습. 정확도와 취약 글자를 확인하고, 매일 연습하며 기록을 쌓으세요. 영어·한국어·일본어·스페인어 지원.",
+      "무료 한글 타자 속도 테스트와 타자 연습. 연습 문장을 입력해 속도와 정확도를 확인하고, 취약 글자를 복습하며 매일 기록을 쌓으세요.",
       "落ち着いて集中できる無料タイピング。正確さと苦手な文字を確認し、毎日の記録を積み重ねよう。英語・韓国語・日本語・スペイン語対応。",
       "Práctica de mecanografía gratuita con precisión, retos diarios y marcas personales. Inglés, coreano, japonés y español.",
     ],
