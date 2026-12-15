@@ -2,7 +2,7 @@
 
 Production: https://type.iamdenny.com/en/
 
-Timed typing practice with normalized Unicode progress, passage-only caret following, three persistent text sizes, local best/streak records and missed-word review after completion. Review uses final-position mistakes, not deleted keystroke history. Restart resets passage scrolling.
+Timed typing practice with normalized Unicode progress, passage-only caret following, three persistent text sizes, local best/streak records, a recent-record trend (same language and duration, full runs only), speed level bands (타/분 for Korean, WPM otherwise) and missed-word review after completion. Kids Hangul stages practice consonants, vowels, syllables without final consonants, then easy words. Review uses final-position mistakes, not deleted keystroke history. Restart resets passage scrolling.
 
 ## Development
 
@@ -10,7 +10,7 @@ Node.js 24.22.1 (24.x), native ES modules, no runtime dependencies. Run `npm run
 
 ## Content and languages
 
-The reviewed release contains **300 distinct activities** and **1220 indexable pages**. English starts at `/en/`; Korean, Japanese and Spanish use `/ko/`, `/ja/` and `/es/`. Translation variants are pages, not additional activities. Existing routes and IDs must be preserved. Historical expansion documents record earlier release counts.
+The reviewed release contains **304 distinct activities** and **1236 indexable pages**. English starts at `/en/`; Korean, Japanese and Spanish use `/ko/`, `/ja/` and `/es/`. Translation variants are pages, not additional activities. Existing routes and IDs must be preserved. Historical expansion documents record earlier release counts.
 
 ## Privacy, analytics and revenue
 

@@ -1,6 +1,14 @@
 import { missedWords, practicePassage } from "./practice-words.js";
 import { followTypingCaret } from "./typing-scroll.js";
-import { scoreTyping, escape, csv, wpmBucket, accuracyBucket } from "./core.js";
+import {
+  scoreTyping,
+  escape,
+  csv,
+  wpmBucket,
+  accuracyBucket,
+  typingLevel,
+  recordTrend,
+} from "./core.js";
 import { passageFor } from "./content.js";
 import {
   config,
@@ -36,14 +44,46 @@ try {
       )
       .slice(-100);
 } catch {}
-function recordView() {
-  const comparable = records.filter(
-    (x) =>
-      x.lang === config.lang && x.duration === duration && x.completed === true,
+const levelName = (key) =>
+  t("level" + key[0].toUpperCase() + key.slice(1));
+const unitLabel = (metric) => (metric === "kpm" ? t("kpm") : t("wpm"));
+function levelText(level) {
+  const unit = unitLabel(level.metric),
+    range =
+      level.max === null
+        ? `${level.min}${unit}+`
+        : `${level.min}–${level.max}${unit}`;
+  return (
+    `${t("level")}: ${levelName(level.key)} ${t("levelRange")} (${range})` +
+    (level.toNext ? ` · ${level.toNext}${unit} ${t("toNextLevel")}` : "")
   );
-  $("best").textContent = comparable.length
-    ? Math.max(...comparable.map((x) => x.wpm)) + " WPM"
-    : "—";
+}
+function recordView() {
+  const trend = recordTrend(records, config.lang, duration),
+    unit = unitLabel(trend.metric);
+  $("best").textContent =
+    trend.best === null ? "—" : `${trend.best} ${unit}`;
+  if ($("best-level"))
+    $("best-level").textContent =
+      trend.best === null
+        ? ""
+        : `${t("level")}: ${levelName(typingLevel({ kpm: trend.best, wpm: trend.best }, trend.metric === "kpm" ? "ko" : "en").key)}`;
+  if ($("trend-bars")) {
+    const peak = Math.max(...trend.values, 1);
+    $("trend-bars").innerHTML = trend.values
+      .map(
+        (v, i) =>
+          `<span class="trend-bar${i === trend.values.length - 1 ? " latest" : ""}" style="height:${Math.max(8, Math.round((v / peak) * 100))}%" title="${v} ${escape(unit)}"><i>${v}</i></span>`,
+      )
+      .join("");
+    $("trend-summary").textContent =
+      trend.count === 0
+        ? t("trendEmpty")
+        : `${t("recentAverage")}: ${trend.recentAverage} ${unit}` +
+          (trend.delta === null
+            ? ""
+            : ` · ${t("vsPrevious")} ${trend.delta > 0 ? "+" : ""}${trend.delta} ${unit}`);
+  }
   const dates = new Set(records.map((x) => x.date));
   let streak = 0,
     d = new Date();
@@ -61,7 +101,7 @@ function recordView() {
       .reverse()
       .map(
         (r) =>
-          `<li><span>${escape(r.date)} · ${escape(r.lang || "en")} · ${r.seconds ?? r.duration}s${r.completed ? "" : " · " + t("practice")}</span><b>${r.wpm} WPM · ${r.accuracy}%</b></li>`,
+          `<li><span>${escape(r.date)} · ${escape(r.lang || "en")} · ${r.seconds ?? r.duration}s${r.completed ? "" : " · " + t("practice")}</span><b>${r.lang === "ko" && Number.isFinite(r.kpm) ? `${r.kpm} ${t("kpm")} · ` : ""}${r.wpm} WPM · ${r.accuracy}%</b></li>`,
       )
       .join("") || `<li>${t("empty")}</li>`;
 }
@@ -93,6 +133,8 @@ function reset() {
   $("apply").disabled = false;
   $("finish").disabled = true;
   $("result").hidden = true;
+  if ($("result-level")) $("result-level").textContent = "";
+  if ($("new-best")) $("new-best").hidden = true;
   $("retry-words").disabled = true;
   $("time").textContent = duration + "s";
   $("wpm").textContent = "0";
@@ -133,6 +175,8 @@ function finish() {
     config.lang === "ko"
       ? `${r.kpm} ${t("kpm")} · ${r.wpm} WPM · ${r.accuracy}%`
       : `${r.wpm} WPM · ${r.cpm} ${t("cpm")} · ${r.accuracy}%`;
+  if ($("result-level"))
+    $("result-level").textContent = levelText(typingLevel(r, config.lang));
   const input = Array.from($("typing").value.normalize("NFC")),
     target = Array.from(text.normalize("NFC")),
     miss = new Map();
@@ -148,14 +192,18 @@ function finish() {
       .join(" · ") || t("noWeak");
   if (seconds >= Math.min(duration, 10) && r.total >= 10) {
     const d = new Date(),
-      date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      date = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
+      completed = seconds >= duration,
+      previous = recordTrend(records, config.lang, duration),
+      metric = config.lang === "ko" ? "kpm" : "wpm";
     records.push({
       date,
       lang: config.lang,
       duration,
       seconds: Math.round(seconds),
-      completed: seconds >= duration,
+      completed,
       wpm: r.wpm,
+      kpm: r.kpm,
       accuracy: r.accuracy,
     });
     records = records.slice(-100);
@@ -165,6 +213,17 @@ function finish() {
       status(t("storageError"));
     }
     recordView();
+    // Celebrate only comparable full runs, and only when the stored best
+    // uses the same unit (older Korean records may only have WPM).
+    if ($("new-best") && completed) {
+      if (previous.count === 0) {
+        $("new-best").textContent = t("firstRecord");
+        $("new-best").hidden = false;
+      } else if (previous.metric === metric && r[metric] > previous.best) {
+        $("new-best").textContent = t("newBest");
+        $("new-best").hidden = false;
+      }
+    }
   }
   status(t("complete"));
   track("finish_practice", {
@@ -239,6 +298,13 @@ function resultCardBlob() {
       ? `${r.wpm} WPM · ${t("accuracy")} ${r.accuracy}% · ${r.seconds}s`
       : `${r.cpm} ${t("cpm")} · ${t("accuracy")} ${r.accuracy}% · ${r.seconds}s`;
   ctx.fillText(detail, 600, 410);
+  ctx.font = "600 44px system-ui, sans-serif";
+  ctx.fillStyle = "#fbbf24";
+  ctx.fillText(
+    `${t("level")}: ${levelName(typingLevel(r, config.lang).key)}`,
+    600,
+    478,
+  );
   ctx.font = "500 40px system-ui, sans-serif";
   ctx.fillStyle = "#f59e0b";
   ctx.fillText("type.iamdenny.com", 600, 540);
@@ -338,8 +404,15 @@ $("download").onclick = () =>
   download(
     "denny-type-records.csv",
     csv([
-      ["Date", "Language", "Duration", "WPM", "Accuracy"],
-      ...records.map((r) => [r.date, r.lang, r.duration, r.wpm, r.accuracy]),
+      ["Date", "Language", "Duration", "WPM", "Keystrokes/min", "Accuracy"],
+      ...records.map((r) => [
+        r.date,
+        r.lang,
+        r.duration,
+        r.wpm,
+        Number.isFinite(r.kpm) ? r.kpm : "",
+        r.accuracy,
+      ]),
     ]),
   );
 reset();

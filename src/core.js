@@ -192,6 +192,90 @@ export function accuracyBucket(accuracy) {
   if (accuracy < 100) return "95-99";
   return "100";
 }
+// Speed level bands shown next to a finished result. These are guidance
+// ranges for self-comparison, not certified grades:
+// - Korean 타/분 (keystrokes/min): under 150 is typical hunt-and-peck or
+//   early practice, 150-299 covers most everyday typing, 300-449 is fast
+//   touch typing, and 450+ is expert territory few typists sustain.
+// - WPM (correct chars / 5 / min): under 30 is beginner pace, 30-49 spans
+//   the commonly cited adult average around 40, 50-69 is fast, 70+ expert.
+// Korean results are judged on 타/분; other languages on WPM, because the
+// two units measure different scripts and are not directly convertible.
+export const LEVEL_BANDS = {
+  kpm: [
+    { key: "beginner", min: 0 },
+    { key: "average", min: 150 },
+    { key: "fast", min: 300 },
+    { key: "expert", min: 450 },
+  ],
+  wpm: [
+    { key: "beginner", min: 0 },
+    { key: "average", min: 30 },
+    { key: "fast", min: 50 },
+    { key: "expert", min: 70 },
+  ],
+};
+export function typingLevel(score, lang) {
+  const metric = lang === "ko" ? "kpm" : "wpm";
+  const bands = LEVEL_BANDS[metric];
+  const value = Number.isFinite(score?.[metric]) ? score[metric] : 0;
+  let index = 0;
+  bands.forEach((band, i) => {
+    if (value >= band.min) index = i;
+  });
+  const next = bands[index + 1] || null;
+  return {
+    key: bands[index].key,
+    metric,
+    value,
+    min: bands[index].min,
+    max: next ? next.min - 1 : null,
+    nextAt: next ? next.min : null,
+    toNext: next ? next.min - value : null,
+  };
+}
+// Summarize comparable local records (same language and duration, full
+// timed runs only) for the revisit trend view. Korean records saved before
+// kpm was stored fall back to WPM so old history still renders; the metric
+// is reported so the UI can label units honestly instead of mixing them.
+export function recordTrend(records, lang, duration) {
+  const comparable = (Array.isArray(records) ? records : []).filter(
+    (x) =>
+      x &&
+      x.lang === lang &&
+      x.duration === duration &&
+      x.completed === true &&
+      Number.isFinite(x.wpm),
+  );
+  const metric =
+    lang === "ko" && comparable.some((x) => Number.isFinite(x.kpm))
+      ? "kpm"
+      : "wpm";
+  const values = comparable
+    .map((x) => (metric === "kpm" ? x.kpm : x.wpm))
+    .filter((v) => Number.isFinite(v));
+  const average = (list) =>
+    list.length
+      ? Math.round(list.reduce((sum, v) => sum + v, 0) / list.length)
+      : null;
+  const recent = values.slice(-5);
+  const previous = values.slice(-10, -5);
+  const recentAverage = average(recent);
+  const previousAverage = average(previous);
+  return {
+    metric,
+    count: values.length,
+    values: values.slice(-10),
+    best: values.length ? Math.max(...values) : null,
+    latest: values.length ? values[values.length - 1] : null,
+    recentAverage,
+    previousAverage,
+    delta:
+      recentAverage !== null && previousAverage !== null
+        ? recentAverage - previousAverage
+        : null,
+  };
+}
 export function encodeState(value) {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
   return btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join(""))

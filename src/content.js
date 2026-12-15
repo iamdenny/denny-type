@@ -172,6 +172,117 @@ const P = (slug, title, desc, options = {}) => ({
   desc,
   ...options,
 });
+// Kids Hangul stages: consonants -> vowels -> syllables without a final
+// consonant (받침) -> words. The practice text is Korean in every language
+// version; only the surrounding title/description/guide are translated.
+const kidsHangulStage = (slug, title, desc, guide, items) =>
+  P(slug, title, desc, {
+    seconds: 60,
+    text: Array(4).fill(items.join(" ")),
+    vocabulary: Array(4).fill(items),
+    guide,
+  });
+const kidsHangulPresets = [
+  kidsHangulStage(
+    "kids-hangul-consonants",
+    [
+      "Kids Hangul typing practice 1 · Consonants",
+      "어린이 한글 타자 연습 1단계 · 자음",
+      "子ども向けハングルタイピング 1 · 子音",
+      "Hangul para niños 1 · Consonantes",
+    ],
+    [
+      "Step 1 of kids Hangul typing: practice the 14 basic Korean consonants slowly and accurately.",
+      "어린이 한글 타자 연습 1단계. 기본 자음 14개를 천천히 정확하게 입력하며 자판 위치를 익혀요.",
+      "子ども向けハングルタイピング第1段階。基本の子音14個をゆっくり正確に入力してキー位置を覚えましょう。",
+      "Paso 1 de hangul para niños: practica las 14 consonantes coreanas básicas despacio y con precisión.",
+    ],
+    [
+      "Type each consonant, then a space: ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ. Look at the keyboard as much as you need at first; accuracy matters more than speed. Double consonants such as ㄲ come later, after vowels and syllables feel easy.",
+      "자음을 하나 입력하고 띄어쓰기를 눌러요: ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ. 처음에는 자판을 보면서 해도 괜찮아요. 속도보다 정확하게 누르는 것이 먼저예요. ㄲ 같은 쌍자음은 모음과 글자 단계를 마친 뒤에 연습해요.",
+      "子音を1つ入力してスペースを押します: ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ。最初はキーボードを見ながらで大丈夫。速さより正確さが先です。ㄲなどの濃音は母音と文字の段階のあとで練習します。",
+      "Escribe cada consonante y luego un espacio: ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ. Al principio puedes mirar el teclado; importa más la precisión que la velocidad. Las consonantes dobles como ㄲ vienen después de las vocales y las sílabas.",
+    ],
+    ["ㄱ", "ㄴ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅅ", "ㅇ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"],
+  ),
+  kidsHangulStage(
+    "kids-hangul-vowels",
+    [
+      "Kids Hangul typing practice 2 · Vowels",
+      "어린이 한글 타자 연습 2단계 · 모음",
+      "子ども向けハングルタイピング 2 · 母音",
+      "Hangul para niños 2 · Vocales",
+    ],
+    [
+      "Step 2 of kids Hangul typing: practice the basic Korean vowels ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ and their friends.",
+      "어린이 한글 타자 연습 2단계. ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ 같은 기본 모음을 입력하며 오른손 자판 위치를 익혀요.",
+      "子ども向けハングルタイピング第2段階。ㅏ ㅓ ㅗ ㅜ ㅡ ㅣなどの基本母音を入力して右手のキー位置を覚えましょう。",
+      "Paso 2 de hangul para niños: practica las vocales coreanas básicas ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ y sus compañeras.",
+    ],
+    [
+      "Type each vowel, then a space: ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ. Most vowels sit under the right hand, so keep your left hand resting while the right hand learns its keys. Compound vowels such as ㅘ come after the syllable stage.",
+      "모음을 하나 입력하고 띄어쓰기를 눌러요: ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ. 모음은 대부분 오른손 쪽에 있어요. 왼손은 쉬고 오른손이 자판 위치를 익히는 단계예요. ㅘ 같은 겹모음은 글자 단계를 마친 뒤에 연습해요.",
+      "母音を1つ入力してスペースを押します: ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ。母音はほとんど右手側にあります。左手は休ませて、右手のキー位置を覚える段階です。ㅘなどの二重母音は文字の段階のあとで練習します。",
+      "Escribe cada vocal y luego un espacio: ㅏ ㅐ ㅑ ㅒ ㅓ ㅔ ㅕ ㅖ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ. Casi todas las vocales están bajo la mano derecha, así que deja descansar la izquierda. Las vocales compuestas como ㅘ vienen después de las sílabas.",
+    ],
+    ["ㅏ", "ㅐ", "ㅑ", "ㅒ", "ㅓ", "ㅔ", "ㅕ", "ㅖ", "ㅗ", "ㅛ", "ㅜ", "ㅠ", "ㅡ", "ㅣ"],
+  ),
+  kidsHangulStage(
+    "kids-hangul-syllables",
+    [
+      "Kids Hangul typing practice 3 · Syllables without final consonants",
+      "어린이 한글 타자 연습 3단계 · 받침 없는 글자",
+      "子ども向けハングルタイピング 3 · パッチムなしの文字",
+      "Hangul para niños 3 · Sílabas sin consonante final",
+    ],
+    [
+      "Step 3 of kids Hangul typing: combine consonants and vowels into syllables like 가 나 다, with no final consonant yet.",
+      "어린이 한글 타자 연습 3단계. 자음과 모음을 합쳐 가 나 다 같은 받침 없는 글자를 만들어 입력해요.",
+      "子ども向けハングルタイピング第3段階。子音と母音を合わせて、가 나 다のようなパッチムなしの文字を入力します。",
+      "Paso 3 de hangul para niños: combina consonantes y vocales en sílabas como 가 나 다, todavía sin consonante final.",
+    ],
+    [
+      "Each syllable is consonant + vowel: 가 is ㄱ then ㅏ. Work across one vowel row at a time (가 나 다 라 마 바 사 아 자 차 카 타 파 하, then 거 너 더 …), press space after each syllable, and say the sound out loud if it helps. There is no final consonant (받침) in this stage, so every syllable takes exactly two keystrokes.",
+      "글자 하나는 자음+모음이에요. 가는 ㄱ 다음에 ㅏ를 눌러요. 가 나 다 라 마 바 사 아 자 차 카 타 파 하처럼 모음 한 줄씩 연습하고, 글자마다 띄어쓰기를 눌러요. 소리 내어 읽으면서 입력해도 좋아요. 이 단계에는 받침이 없어서 글자마다 딱 두 번만 누르면 돼요.",
+      "文字1つは子音+母音です。가はㄱの次にㅏを押します。가 나 다 라 마 바 사 아 자 차 카 타 파 하のように母音1列ずつ練習し、文字ごとにスペースを押します。声に出して読んでもOK。この段階にはパッチムがないので、1文字につき2回押すだけです。",
+      "Cada sílaba es consonante + vocal: 가 es ㄱ y luego ㅏ. Practica una fila de vocales cada vez (가 나 다 라 마 바 사 아 자 차 카 타 파 하, luego 거 너 더 …) y pulsa espacio tras cada sílaba. En este paso no hay consonante final (받침), así que cada sílaba son dos pulsaciones.",
+    ],
+    [
+      ..."가나다라마바사아자차카타파하",
+      ..."거너더러머버서어저처커터퍼허",
+      ..."고노도로모보소오조초코토포호",
+      ..."구누두루무부수우주추쿠투푸후",
+      ..."그느드르므브스으즈츠크트프흐",
+      ..."기니디리미비시이지치키티피히",
+    ],
+  ),
+  kidsHangulStage(
+    "kids-hangul-words",
+    [
+      "Kids Hangul typing practice 4 · Easy words",
+      "어린이 한글 타자 연습 4단계 · 쉬운 단어",
+      "子ども向けハングルタイピング 4 · かんたんな単語",
+      "Hangul para niños 4 · Palabras fáciles",
+    ],
+    [
+      "Step 4 of kids Hangul typing: type easy everyday Korean words like 사과, 학교 and 친구, including a few with final consonants.",
+      "어린이 한글 타자 연습 4단계. 사과·학교·친구 같은 쉬운 낱말을 입력해요. 받침 있는 단어도 조금씩 섞여 있어요.",
+      "子ども向けハングルタイピング第4段階。사과・학교・친구のような身近な単語を入力します。パッチムのある単語も少し混ざっています。",
+      "Paso 4 de hangul para niños: escribe palabras coreanas fáciles como 사과, 학교 y 친구, con algunas consonantes finales.",
+    ],
+    [
+      "Now the syllables become words: 사과 (apple), 학교 (school), 친구 (friend), 강아지 (puppy). A few words add a final consonant (받침), such as 학교 and 친구, so listen for the last sound of each syllable before pressing space. When these words feel easy, try the beginner typing practice with short sentences.",
+      "이제 글자가 단어가 돼요: 사과, 학교, 친구, 강아지. 학교·친구처럼 받침이 있는 단어도 조금 섞여 있으니, 글자 끝소리를 듣고 띄어쓰기를 눌러요. 이 단어들이 쉬워지면 초보 타자 연습의 짧은 문장에 도전해 보세요.",
+      "今度は文字が単語になります: 사과（りんご）、학교（学校）、친구（友達）、강아지（子犬）。학교や친구のようにパッチムのある単語も少しあるので、文字の終わりの音を聞いてからスペースを押します。慣れてきたら初心者タイピングの短い文に挑戦しましょう。",
+      "Ahora las sílabas forman palabras: 사과 (manzana), 학교 (escuela), 친구 (amigo), 강아지 (cachorro). Algunas llevan consonante final (받침), como 학교 y 친구: escucha el último sonido antes del espacio. Cuando te salgan fácil, prueba la práctica para principiantes con frases cortas.",
+    ],
+    [
+      "사과", "바나나", "포도", "수박", "딸기", "우유", "치즈", "피자",
+      "학교", "친구", "엄마", "아빠", "동생", "강아지", "고양이", "토끼",
+      "나비", "바다", "하늘", "구름", "나무", "별님", "달님", "해님",
+    ],
+  ),
+];
 export const presets = {
   spin: [
     P(
@@ -411,6 +522,7 @@ export const presets = {
       ],
       { level: "beginner" },
     ),
+    ...kidsHangulPresets,
     P(
       "punctuation",
       [

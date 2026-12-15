@@ -40,9 +40,9 @@ const content = {
   "type": {
     "paths": [
       "one-minute",
+      "kids-hangul-consonants",
       "beginner",
-      "custom",
-      "punctuation"
+      "custom"
     ],
     "qa": [
       [

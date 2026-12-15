@@ -12,6 +12,8 @@ import {
   hangulKeystrokes,
   wpmBucket,
   accuracyBucket,
+  typingLevel,
+  recordTrend,
   encodeState,
   decodeState,
   safeState,
@@ -130,6 +132,66 @@ test("analytics buckets stay coarse", () => {
   assert.equal(accuracyBucket(79), "0-79");
   assert.equal(accuracyBucket(95), "95-99");
   assert.equal(accuracyBucket(100), "100");
+});
+test("typing level bands use 타/분 for Korean and WPM otherwise", () => {
+  assert.equal(typingLevel({ kpm: 0, wpm: 99 }, "ko").key, "beginner");
+  assert.equal(typingLevel({ kpm: 149 }, "ko").key, "beginner");
+  assert.equal(typingLevel({ kpm: 150 }, "ko").key, "average");
+  assert.equal(typingLevel({ kpm: 299 }, "ko").toNext, 1);
+  assert.equal(typingLevel({ kpm: 300 }, "ko").key, "fast");
+  assert.equal(typingLevel({ kpm: 449 }, "ko").max, 449);
+  const expert = typingLevel({ kpm: 450 }, "ko");
+  assert.equal(expert.key, "expert");
+  assert.equal(expert.max, null);
+  assert.equal(expert.toNext, null);
+  assert.equal(typingLevel({ wpm: 29, kpm: 999 }, "en").key, "beginner");
+  assert.equal(typingLevel({ wpm: 30 }, "ja").key, "average");
+  assert.equal(typingLevel({ wpm: 50 }, "es").key, "fast");
+  assert.equal(typingLevel({ wpm: 70 }, "en").key, "expert");
+  assert.equal(typingLevel({}, "ko").value, 0);
+});
+test("record trend compares only same language, duration and full runs", () => {
+  const rec = (wpm, kpm, extra = {}) => ({
+    date: "2026-12-16",
+    lang: "ko",
+    duration: 60,
+    completed: true,
+    wpm,
+    kpm,
+    accuracy: 95,
+    ...extra,
+  });
+  const records = [
+    rec(20, 100),
+    rec(22, 110),
+    rec(24, 120),
+    rec(26, 130),
+    rec(28, 140),
+    rec(30, 200),
+    rec(32, 210),
+    rec(99, 999, { completed: false }),
+    rec(99, 999, { duration: 30 }),
+    rec(99, 999, { lang: "en" }),
+  ];
+  const trend = recordTrend(records, "ko", 60);
+  assert.equal(trend.metric, "kpm");
+  assert.equal(trend.count, 7);
+  assert.equal(trend.best, 210);
+  assert.equal(trend.latest, 210);
+  assert.deepEqual(trend.values, [100, 110, 120, 130, 140, 200, 210]);
+  assert.equal(trend.recentAverage, 160);
+  assert.equal(trend.previousAverage, 105);
+  assert.equal(trend.delta, 55);
+  // Older Korean records without kpm fall back to WPM instead of mixing units.
+  const legacy = recordTrend(
+    [{ lang: "ko", duration: 60, completed: true, wpm: 25 }],
+    "ko",
+    60,
+  );
+  assert.equal(legacy.metric, "wpm");
+  assert.equal(legacy.best, 25);
+  assert.equal(recordTrend([], "en", 60).count, 0);
+  assert.equal(recordTrend(null, "en", 60).best, null);
 });
 test("snapshot roundtrip and malicious states rejected", () => {
   const s = { v: 1, kind: "spin", names: ["한글", "日本語", "español"] };
