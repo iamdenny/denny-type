@@ -556,6 +556,36 @@ export const presets = {
       { level: "numbers" },
     ),
     P(
+      "christmas-typing",
+      [
+        "Christmas typing test for kids and classrooms",
+        "크리스마스 타자 연습·어린이 타자 게임",
+        "クリスマスタイピング練習",
+        "Prueba de mecanografía navideña",
+      ],
+      [
+        "Type a cozy Christmas passage for one minute and check your speed and accuracy.",
+        "크리스마스 문장을 1분 동안 입력하며 속도와 정확도를 확인해요.",
+        "クリスマスの文章を1分間入力して、速さと正確さを確認しましょう。",
+        "Escribe un texto navideño durante un minuto y comprueba tu velocidad y precisión.",
+      ],
+      {
+        seconds: 60,
+        text: [
+          "Snow falls softly on the quiet street while warm lights glow in every window. We hang paper stars, share hot cocoa, and write kind cards for the people we love.",
+          "조용한 거리 위에 눈이 살며시 내리고 창마다 따뜻한 불빛이 켜집니다. 종이 별을 달고 따뜻한 코코아를 나누며 소중한 사람들에게 다정한 카드를 씁니다.",
+          "静かな通りに雪がそっと降り、窓ごとに温かい明かりがともります。紙の星を飾り、温かいココアを分け合い、大切な人へ優しいカードを書きます。",
+          "La nieve cae suave sobre la calle tranquila y las luces cálidas brillan en cada ventana. Colgamos estrellas de papel, compartimos cacao caliente y escribimos tarjetas amables para quienes queremos.",
+        ],
+        guide: [
+          "A one-minute Christmas typing test with an original seasonal passage: snow, paper stars, hot cocoa and kind cards. It works as a calm classroom warm-up before the holidays or a friendly family challenge at home. Type steadily, fix mistakes with backspace, and compare accuracy before speed. Run it again and try to beat your own result, or share the link so everyone types the same passage.",
+          "눈·종이 별·따뜻한 코코아·다정한 카드가 나오는 크리스마스 문장으로 1분 동안 타자 연습을 합니다. 방학 전 교실 워밍업이나 가족끼리 가볍게 겨루는 타자 게임으로 좋아요. 일정한 속도로 입력하고 백스페이스로 오타를 고치며, 속도보다 정확도를 먼저 확인하세요. 다시 도전해 내 기록을 깨거나, 링크를 공유해 모두 같은 문장으로 겨뤄 보세요.",
+          "雪、紙の星、温かいココア、優しいカードが出てくるクリスマスの文章で1分間タイピングします。休み前の教室のウォームアップや、家族で楽しむ小さな対決にぴったりです。一定のリズムで入力し、間違いはバックスペースで直して、速さより正確さを先に確認しましょう。もう一度挑戦して自分の記録を超えたり、リンクを共有して同じ文章で競ったりできます。",
+          "Una prueba navideña de un minuto con un texto original de temporada: nieve, estrellas de papel, cacao caliente y tarjetas amables. Sirve como calentamiento tranquilo en clase antes de las vacaciones o como reto familiar en casa. Escribe con ritmo constante, corrige con retroceso y compara la precisión antes que la velocidad. Repítela para superar tu marca o comparte el enlace para que todos escriban el mismo texto.",
+        ],
+      },
+    ),
+    P(
       "custom",
       [
         "Custom text typing test",

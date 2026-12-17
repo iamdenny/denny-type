@@ -39,6 +39,7 @@ const content = {
   },
   "type": {
     "paths": [
+      "christmas-typing",
       "one-minute",
       "kids-hangul-consonants",
       "beginner",

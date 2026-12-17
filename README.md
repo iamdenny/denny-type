@@ -10,7 +10,7 @@ Node.js 24.22.1 (24.x), native ES modules, no runtime dependencies. Run `npm run
 
 ## Content and languages
 
-The reviewed release contains **304 distinct activities** and **1236 indexable pages**. English starts at `/en/`; Korean, Japanese and Spanish use `/ko/`, `/ja/` and `/es/`. Translation variants are pages, not additional activities. Existing routes and IDs must be preserved. Historical expansion documents record earlier release counts.
+The reviewed release contains **305 distinct activities** and **1240 indexable pages**. English starts at `/en/`; Korean, Japanese and Spanish use `/ko/`, `/ja/` and `/es/`. Translation variants are pages, not additional activities. Existing routes and IDs must be preserved. Historical expansion documents record earlier release counts.
 
 ## Privacy, analytics and revenue
 

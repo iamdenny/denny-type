@@ -4,11 +4,11 @@ import { activityExpansion } from '../scripts/activity-expansion.mjs';
 import { presets } from '../src/content.js';
 import { expandedPresets } from '../scripts/catalog.mjs';
 import { entries, elimination, roundRobin } from '../src/core.js';
-test('200 expansion activities in four languages, 304 total without slug or payload duplicates',()=>{
+test('200 expansion activities in four languages, 305 total without slug or payload duplicates',()=>{
  const kind='type';
  const all=[...presets[kind],...expandedPresets[kind]];
- assert.equal(activityExpansion.length,200); assert.equal(all.length,304);
- assert.equal(new Set(all.map(p=>p.slug)).size,304);
+ assert.equal(activityExpansion.length,200); assert.equal(all.length,305);
+ assert.equal(new Set(all.map(p=>p.slug)).size,305);
  for(let lang=0;lang<4;lang++){
   assert.equal(new Set(activityExpansion.map(p=>p.title[lang])).size,200);
   if(kind==='type')assert.equal(new Set(activityExpansion.map(p=>p.text[lang])).size,200);
