@@ -316,9 +316,23 @@ $("result-card")?.addEventListener("click", async () => {
   const file = new File([blob], "denny-type-result.png", {
     type: "image/png",
   });
+  const pageUrl = location.origin + location.pathname;
+  const r = lastResult;
+  const headline = r
+    ? config.lang === "ko"
+      ? `${r.kpm} ${t("kpm")}`
+      : `${r.wpm} WPM`
+    : "Denny Type";
+  const shareTitle =
+    document.querySelector("h1")?.textContent?.trim() || "Denny Type";
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: "Denny Type" });
+      await navigator.share({
+        files: [file],
+        title: shareTitle,
+        text: `${shareTitle} — ${headline}\n${pageUrl}`,
+        url: pageUrl,
+      });
       track("share_result_card");
       return;
     } catch {
