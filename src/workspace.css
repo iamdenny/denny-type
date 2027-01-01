@@ -78,3 +78,22 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 8px; }
 .discovery details { padding:16px 0; border-top:1px solid #d9ded6; }
 .discovery summary { cursor:pointer; font-weight:600; }
 .discovery p { line-height:1.8; max-width:75ch; }
+
+/* ===== Apple design layer (2027-01-01, workspace 최소 오버라이드) =====
+   style.css의 Apple 토큰과 맞춤: 카드 18px, 절제된 그림자, 시스템 그레이. */
+.app { box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06); border-radius: 18px; }
+.app-top { background: #fff; }
+.control-card { background: #f2f2f7; border-radius: 18px; }
+.result-panel { border: 1px solid rgba(60, 60, 67, 0.12); border-radius: 18px; background: #f2f2f7; }
+.winner-grid li { border-radius: 12px; }
+.passage { border: 1px solid rgba(60, 60, 67, 0.12); border-radius: 18px; background: #fff; }
+progress { background: #e5e5ea; border-radius: 999px; }
+progress::-webkit-progress-bar { background: #e5e5ea; }
+progress::-webkit-progress-value { border-radius: 999px; }
+progress::-moz-progress-bar { border-radius: 999px; }
+.app-top button { min-height: 44px; }
+.vocabulary-list li { border-radius: 999px; background: #f2f2f7; }
+.discovery { background: #fff; border: 1px solid rgba(60, 60, 67, 0.12); border-radius: 18px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06); }
+.discovery-links a { border: 1px solid rgba(60, 60, 67, 0.12); border-radius: 12px; }
+.discovery-links a:hover { background: #f2f2f7; }
+.discovery details { border-top: 1px solid rgba(60, 60, 67, 0.12); }

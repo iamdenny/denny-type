@@ -1,10 +1,10 @@
 @import url("/fonts.css");
 :root {
-  --bg: #faf7ef;
-  --paper: #fffdf7;
-  --ink: #292a25;
-  --muted: #66685e;
-  --line: #dddcd1;
+  --bg: #f5f5f7;
+  --paper: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: rgba(60, 60, 67, 0.12);
   --accent: #754bce;
   --soft: #eee7fb;
   --display: ui-rounded, "Avenir Next", "Segoe UI", sans-serif;
@@ -671,10 +671,10 @@ select:focus {
   margin-top: 30px;
 }
 .type {
-  --bg: #f3f5f1;
-  --paper: #fcfdf9;
+  --bg: #f5f5f7;
+  --paper: #ffffff;
   --accent: #226b58;
-  --soft: #e0eee4;
+  --soft: #e9f2ec;
   --display: Georgia, "Times New Roman", serif;
 }
 .type .hero h1 {
@@ -1324,4 +1324,227 @@ caption {
 
 .privacy-actions [data-consent-customize] {
   grid-column: 1 / -1;
+}
+
+/* ===== Apple design layer (2027-01-01) =====
+   Apple HIG 토큰 적용: 시스템 배경 #f5f5f7, 라벨 위계, 유리 헤더(내비 레이어만),
+   카드 18px·절제된 그림자, 캡슐 버튼 44px+, 타이포 위계. 기능·마크업 변경 없음.
+   브랜드 액센트(--accent, 타자 #226b58)는 기존 주색 유지. */
+:root {
+  --gray6: #f2f2f7;
+  --gray5: #e5e5ea;
+  --gray4: #d1d1d6;
+  --tertiary: #86868b;
+  --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans JP", "Segoe UI", sans-serif;
+  --display: var(--font-stack);
+  font-family: var(--font-stack);
+}
+.type {
+  --display: var(--font-stack);
+}
+body {
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+/* 유리 머티리얼 헤더: 풀블리드 sticky */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  max-width: none;
+  padding: 12px max(22px, 4%);
+  background: rgba(251, 251, 253, 0.8);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.topbar nav a {
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+.topbar nav a:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+main [id] {
+  scroll-margin-top: 88px;
+}
+/* 타이포 위계 */
+.hero {
+  padding: 72px 4% 40px;
+}
+.hero h1,
+.type .hero h1 {
+  font-family: var(--font-stack);
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.hero .intro {
+  font-size: 17px;
+  line-height: 1.47;
+}
+.eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+h2 {
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+h3 {
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+.app-top h2,
+.result-box h2,
+.consent h2 {
+  letter-spacing: -0.01em;
+}
+.subsection {
+  padding-top: 64px;
+}
+/* 버튼: 캡슐, 44px+, 눌림 scale */
+button,
+.button {
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 12px 22px;
+  font-weight: 600;
+  transition: transform 0.2s ease, filter 0.2s ease, background 0.2s ease;
+}
+button:hover:not(:disabled),
+.button:hover {
+  transform: none;
+  filter: brightness(0.94);
+}
+button:active:not(:disabled),
+.button:active {
+  transform: scale(0.98);
+}
+button.secondary,
+.button.secondary {
+  background: var(--gray6);
+  border-color: transparent;
+  color: var(--ink);
+}
+button.secondary:hover:not(:disabled),
+.button.secondary:hover {
+  filter: none;
+  background: var(--gray5);
+}
+button.quiet {
+  min-height: 44px;
+}
+.spin-button {
+  box-shadow: none;
+}
+.actions button {
+  padding: 10px 14px;
+}
+/* 입력: 12px 반경, 시스템 그레이 보더 */
+input,
+textarea,
+select {
+  border: 1px solid var(--gray4);
+  border-radius: 12px;
+  background: #fff;
+}
+.locale {
+  background: transparent;
+  border: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* 카드: 불투명 흰색, 18px, 절제된 그림자 */
+.app {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
+}
+.card,
+.team-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--card-shadow);
+}
+.card-icon {
+  border-radius: 12px;
+}
+.result-box,
+.record {
+  border-radius: 18px;
+}
+.history li {
+  border-radius: 999px;
+}
+.stage {
+  background: none;
+}
+.consent {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+.privacy-actions {
+  background: #fff;
+}
+.privacy-choice {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+/* 타자 UI: 지문 3차 라벨, 입력 영역 정돈 */
+.passage {
+  color: var(--tertiary);
+}
+#typing {
+  background: var(--gray6);
+  border-color: transparent;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+#typing:focus {
+  border-color: var(--accent);
+  background: #fff;
+}
+.site-footer {
+  color: var(--muted);
+}
+@media (max-width: 800px) {
+  body {
+    font-size: 16px;
+  }
+  .hero {
+    padding: 48px 4% 32px;
+  }
+  .subsection {
+    padding-top: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .button,
+  .topbar nav a {
+    transition: none;
+  }
+  button:active:not(:disabled),
+  .button:active {
+    transform: none;
+  }
 }
