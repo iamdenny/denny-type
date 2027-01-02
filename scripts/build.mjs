@@ -58,13 +58,15 @@ function cards(lang, full = false, current = null) {
     bracket: ["8-team", "16-team", "round-robin", "7-player-league", "4-team", "32-team", "table-tennis", "badminton"],
   }[kind];
   const featured = featuredSlugs.map((slug) => presets[kind].find((p) => p.slug === slug)).filter(Boolean);
-  const t = translator(lang), items = full ? [...presets[kind].slice(-100), ...presets[kind].slice(0,-100)] : current ? related(presets[kind], current, 8) : featured;
+  const t = translator(lang), items = full ? [...featured, ...presets[kind].filter((p) => !featured.includes(p))] : current ? related(presets[kind], current, 8) : featured;
   const heading = !full && !current
     ? {en:"Popular starting points",ko:"많이 쓰는 대표 기능",ja:"人気の使い方",es:"Opciones populares"}[lang]
     : t("pick");
   const search = {en:"Search activities",ko:"콘텐츠 검색",ja:"コンテンツを検索",es:"Buscar actividades"}[lang];
+  const searchHint = {en:"e.g. one minute, kids, numbers",ko:"예: 1분, 어린이 한글, 숫자",ja:"例：1分、子ども、数字",es:"ej.: un minuto, niños, números"}[lang];
+  const noResults = {en:"No practice matches that search. Try a shorter word, like \u201cminute\u201d or \u201ckids\u201d.",ko:"검색 결과가 없어요. \u201c1분\u201d, \u201c어린이\u201d처럼 짧게 검색해 보세요.",ja:"一致する練習がありません。「1分」「子ども」のように短く検索してください。",es:"Sin resultados. Prueba con una palabra corta, como \u201cminuto\u201d o \u201cniños\u201d."}[lang];
   const more = {en:"Browse all activities",ko:"전체 콘텐츠 보기",ja:"すべてを見る",es:"Ver todas las actividades"}[lang];
-  return `<section class="subsection"><div class="section-title"><h2>${heading}</h2><span>${presets[kind].length}</span></div>${full ? `<label for="catalog-search">${search}</label><input type="search" id="catalog-search" class="catalog-search" autocomplete="off" aria-controls="catalog-grid"><p id="catalog-count" class="small" role="status">${items.length} / ${items.length}</p>` : ""}<div class="cards" ${full ? 'id="catalog-grid"' : ""}>${items.map((p, i) => `<a class="card" href="${local(lang, "tools/" + p.slug + "/")}"><span class="card-icon" aria-hidden="true">${["✳", "↗", "◷", "⌘", "⤢", "≋", "↻", "＋"][i % 8]}</span><h3>${e(L(p.title, lang))}</h3><p>${e(L(p.desc, lang))}</p></a>`).join("")}</div>${full ? "" : `<p><a class="button secondary" href="${local(lang,"explore/")}">${more} (${presets[kind].length}) →</a></p>`}</section>`;
+  return `<section class="subsection"><div class="section-title"><h2>${heading}</h2><span>${presets[kind].length}</span></div>${full ? `<label for="catalog-search">${search}</label><input type="search" id="catalog-search" class="catalog-search" autocomplete="off" aria-controls="catalog-grid" placeholder="${searchHint}"><p id="catalog-count" class="small" role="status">${items.length} / ${items.length}</p><p id="catalog-empty" class="notice" hidden>${noResults}</p>` : ""}<div class="cards" ${full ? 'id="catalog-grid"' : ""}>${items.map((p, i) => `<a class="card" href="${local(lang, "tools/" + p.slug + "/")}"><span class="card-icon" aria-hidden="true">${["✳", "↗", "◷", "⌘", "⤢", "≋", "↻", "＋"][i % 8]}</span><h3>${e(L(p.title, lang))}</h3><p>${e(L(p.desc, lang))}</p></a>`).join("")}</div>${full ? "" : `<p><a class="button secondary" href="${local(lang,"explore/")}">${more} (${presets[kind].length}) →</a></p>`}</section>`;
 }
 function presetNotes(lang, p) {
   if (!p.guide) return "";
